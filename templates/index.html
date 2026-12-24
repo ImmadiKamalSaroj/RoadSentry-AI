@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RoadSentry AI | Road Hazard Detection</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 24px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #263247;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+
+        .tagline {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 55px auto;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            margin-bottom: 14px;
+        }
+
+        .hero h1 span {
+            color: #38bdf8;
+        }
+
+        .hero p {
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .upload-card {
+            background: #151f32;
+            border: 1px solid #263247;
+            border-radius: 16px;
+            padding: 35px;
+            max-width: 650px;
+            margin: auto;
+        }
+
+        .upload-box {
+            border: 2px dashed #475569;
+            border-radius: 12px;
+            padding: 35px 20px;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .upload-box h3 {
+            margin-bottom: 10px;
+        }
+
+        .upload-box p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            background: #0b1120;
+            color: white;
+            border-radius: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 9px;
+            background: #0284c7;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        .error {
+            background: #451a1a;
+            color: #fecaca;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .result-card {
+            margin-top: 35px;
+            padding: 25px;
+            background: #151f32;
+            border: 1px solid #263247;
+            border-radius: 16px;
+        }
+
+        .result-card h2 {
+            margin-bottom: 20px;
+            color: #38bdf8;
+        }
+
+        .result-image {
+            width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+            background: #0b1120;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .summary {
+            margin-bottom: 18px;
+            color: #cbd5e1;
+        }
+
+        .detection {
+            display: flex;
+            justify-content: space-between;
+            padding: 13px;
+            margin-bottom: 10px;
+            background: #0b1120;
+            border-radius: 8px;
+        }
+
+        .confidence {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .no-detection {
+            color: #facc15;
+            padding: 15px;
+            background: #292313;
+            border-radius: 8px;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 30px 10px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .upload-card {
+                padding: 20px;
+            }
+
+            header {
+                padding: 20px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <div class="logo">RoadSentry AI</div>
+        <div class="tagline">Intelligent Road Hazard Detection</div>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <h1>Road Hazard <span>Detection System</span></h1>
+
+        <p>
+            Upload a road image and let our YOLOv8-based
+            artificial intelligence model identify road hazards.
+        </p>
+    </section>
+
+    <section class="upload-card">
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST"
+              action="/"
+              enctype="multipart/form-data">
+
+            <div class="upload-box">
+
+                <h3>Upload Road Image</h3>
+
+                <p>
+                    Supported formats: JPG, JPEG, PNG and BMP
+                </p>
+
+                <input
+                    type="file"
+                    name="file"
+                    accept=".jpg,.jpeg,.png,.bmp"
+                    required
+                >
+
+            </div>
+
+            <button type="submit">
+                Detect Road Hazards
+            </button>
+
+        </form>
+
+    </section>
+
+    {% if output_img %}
+
+    <section class="result-card">
+
+        <h2>Detection Results</h2>
+
+        <p class="summary">
+            Total hazards detected:
+            <strong>{{ total_detections }}</strong>
+        </p>
+
+        <img
+            src="{{ url_for('static', filename=output_img) }}"
+            alt="Road hazard detection result"
+            class="result-image"
+        >
+
+        {% if detections %}
+
+            <h3 style="margin-bottom: 15px;">
+                Identified Hazards
+            </h3>
+
+            {% for detection in detections %}
+
+                <div class="detection">
+
+                    <span>{{ detection.class_name }}</span>
+
+                    <span class="confidence">
+                        {{ detection.confidence }}%
+                    </span>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="no-detection">
+                No road hazards detected in this image.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    {% endif %}
+
+</main>
+
+<footer>
+    RoadSentry AI | YOLOv8 Road Hazard Detection Project
+</footer>
+
+</body>
+</html>
